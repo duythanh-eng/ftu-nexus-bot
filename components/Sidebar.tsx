@@ -65,15 +65,15 @@ const Sidebar: React.FC<SidebarProps> = ({
       <div className="flex flex-col h-full w-full relative z-10">
 
         {/* --- 1. HEADER: LOGO AREA --- */}
-        <div className={`${embedSize === 'compact' ? 'pt-6 pb-4 px-4' : 'pt-10 pb-8 px-6'} flex flex-col items-center text-center`}>
+        <div className={`${embedSize ? 'pt-6 pb-4 px-4' : 'pt-10 pb-8 px-6'} flex flex-col items-center text-center`}>
           <div className="relative mb-5 group cursor-pointer">
             <div className="absolute -inset-2 bg-white/10 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-            <div className={`relative ${embedSize === 'compact' ? 'w-24 h-24' : 'w-36 h-36'} rounded-full bg-white flex items-center justify-center shadow-[0_10px_40px_rgba(0,0,0,0.2)] border-[3px] border-white/30 overflow-hidden transition-transform duration-500 group-hover:scale-105 group-hover:border-white/50`}>
+            <div className={`relative ${embedSize ? 'w-24 h-24' : 'w-36 h-36'} rounded-full bg-white flex items-center justify-center shadow-[0_10px_40px_rgba(0,0,0,0.2)] border-[3px] border-white/30 overflow-hidden transition-transform duration-500 group-hover:scale-105 group-hover:border-white/50`}>
               {displayLogo ? (
                 <img
                   src={displayLogo}
                   alt={displayName}
-                  className="w-full h-full object-cover relative z-10"
+                  className="w-full h-full object-contain p-2 relative z-10"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = 'https://upload.wikimedia.org/wikipedia/vi/4/47/FTU_logo_2020.svg';
                   }}
@@ -82,7 +82,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <img
                   src="https://upload.wikimedia.org/wikipedia/vi/4/47/FTU_logo_2020.svg"
                   alt="FTU Logo"
-                  className="w-full h-full object-cover transform scale-105 relative z-10"
+                  className="w-full h-full object-contain p-2 transform scale-105 relative z-10"
                 />
               )}
               <div className="absolute top-0 -left-[150%] w-[80%] h-full bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-25deg] transition-all duration-1000 ease-in-out group-hover:left-[150%] z-20 pointer-events-none"></div>
@@ -159,23 +159,13 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* --- 3. FOOTER: ADMIN & CLEAR CHAT BUTTONS --- */}
-        <div className="p-5 mt-auto relative z-20 pb-8 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+        <div className={`${embedSize ? 'p-3 pb-4' : 'p-5 pb-8'} mt-auto relative z-20 animate-fade-in-up`} style={{ animationDelay: '0.4s' }}>
           <div className="flex items-center justify-center gap-4 mb-5 opacity-30">
             <div className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent"></div>
           </div>
 
           <div className="space-y-3">
-            {onClearChat && (
-              <button
-                onClick={onClearChat}
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center group-hover:bg-red-500/20 group-hover:text-red-400 transition-all">
-                  <ICONS.Trash />
-                </div>
-                <span className="text-xs font-bold tracking-wide">Làm mới cuộc trò chuyện</span>
-              </button>
-            )}
+
 
             <button
               onClick={onAdminClick}

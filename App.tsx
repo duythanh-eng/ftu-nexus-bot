@@ -33,7 +33,15 @@ const UNIT_CONTACTS: Record<string, { phone: string, email: string }> = {
 const AppContent: React.FC = () => {
   const { embedSize } = useEmbed();
   const { showToast } = useToast();
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [isMobile, setIsMobile] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('embedSize')) return false; 
+    return window.innerWidth < 768;
+  });
+  
+  // Kiểm tra thực tế có đang nhúng hay không
+  const isEmbedded = !!embedSize;
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const sidebarParam = params.get('sidebar');
@@ -155,16 +163,21 @@ const AppContent: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const handleResize = () => { const mobile = window.innerWidth < 768; setIsMobile(prev => prev !== mobile ? mobile : prev); };
+    const handleResize = () => { 
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embedSize')) return;
+      const mobile = window.innerWidth < 768; 
+      setIsMobile(prev => prev !== mobile ? mobile : prev); 
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
-    if (isMobile) { sendResizeCommand('100%'); }
-    else if (embedSize) { const widths = { compact: 420, standard: 600, large: 850 }; sendResizeCommand(widths[embedSize as keyof typeof widths] || 550); }
+    if (isMobile && !isEmbedded) { sendResizeCommand('100%'); }
+    else if (isEmbedded) { const widths = { compact: 380, standard: 600, large: 850 }; sendResizeCommand(widths[embedSize as keyof typeof widths] || 550); }
     else { sendResizeCommand(currentView === 'admin' ? 900 : isSidebarOpen ? 850 : 550); }
-  }, [isMobile, isSidebarOpen, currentView, sendResizeCommand, embedSize]);
+  }, [isMobile, isSidebarOpen, currentView, sendResizeCommand, isEmbedded, embedSize]);
 
   // --- DATA LOADING & AUTH ---
   useEffect(() => {
@@ -732,8 +745,8 @@ const AppContent: React.FC = () => {
 
   return (
     <div
-      className={`flex w-full overflow-hidden text-white relative ${isMobile ? 'fixed bottom-0 left-0 w-full h-[85%] rounded-t-[24px] shadow-[0_-10px_40px_rgba(0,0,0,0.2)] animate-fade-in-up' : 'h-full animate-fade-in'}`}
-      style={{ ...cssVariables, fontFamily: 'var(--font-main)', backgroundColor: 'var(--sidebar-bg)' }}
+      className={`flex w-full overflow-hidden text-white relative ${(isMobile && !isEmbedded) ? 'fixed bottom-0 left-0 w-full rounded-t-[24px] shadow-[0_-10px_40px_rgba(0,0,0,0.2)] animate-fade-in-up' : ''}`}
+      style={{ ...cssVariables, height: (isMobile && !isEmbedded) ? '85vh' : '100vh', fontFamily: 'var(--font-main)', backgroundColor: isEmbedded ? 'transparent' : 'var(--sidebar-bg)' }}
       data-embed-size={embedSize || 'none'}
     >
       {renderTetEffects()}
@@ -751,7 +764,7 @@ const AppContent: React.FC = () => {
         <>
           {isMobile && isSidebarOpen && (<div className="absolute inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fade-in" onClick={() => setIsSidebarOpen(false)} />)}
           <div
-            className={`h-full transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] z-50 overflow-hidden shrink-0 border-r border-white/10 ${isMobile ? 'absolute top-0 left-0 shadow-2xl' : 'relative'} ${isSidebarOpen ? (isMobile ? 'w-[85%] max-w-[300px] translate-x-0 opacity-100' : 'w-[280px] opacity-100') : (isMobile ? 'w-[85%] max-w-[300px] -translate-x-full opacity-0' : 'w-0 opacity-0 border-none')}`}
+            className={`h-full transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] z-50 overflow-hidden shrink-0 border-r border-white/10 ${isMobile ? 'absolute top-0 left-0 shadow-2xl' : 'relative'} ${isSidebarOpen ? (isMobile ? 'w-[85%] max-w-[300px] translate-x-0 opacity-100' : (embedSize ? 'w-[220px]' : 'w-[280px]') + ' opacity-100') : (isMobile ? 'w-[85%] max-w-[300px] -translate-x-full opacity-0' : 'w-0 opacity-0 border-none')}`}
             style={{ background: 'var(--sidebar-bg)' }}
           >
             <Sidebar
@@ -774,10 +787,10 @@ const AppContent: React.FC = () => {
         </>
       )}
 
-      <div className="flex-1 flex flex-col h-full relative min-w-0 shadow-2xl bg-white overflow-hidden" style={{ backgroundColor: 'var(--body-bg)' }}>
+      <div className="flex-1 relative min-w-0 shadow-2xl bg-white overflow-hidden" style={{ backgroundColor: 'var(--body-bg)', height: '100vh', display: 'grid', gridTemplateRows: 'auto auto 1fr' }}>
         {/* HEADER */}
         <div
-          className={`shrink-0 flex items-center justify-between border-b z-20 transition-all duration-300 ${embedSize === 'compact' ? 'h-14 px-3' : 'h-16 md:h-20 px-4 md:px-6'}`}
+          className={`shrink-0 flex items-center justify-between border-b z-20 transition-all duration-300 ${embedSize === 'compact' ? 'h-14 px-3' : (embedSize ? 'h-14 md:h-16 px-4' : 'h-16 md:h-20 px-4 md:px-6')}`}
           style={{ background: currentView === 'chat' ? config.headerBackground : '#1e293b', borderColor: 'rgba(0,0,0,0.05)', color: '#ffffff', fontFamily: config.headerFontFamily || config.chatFontFamily }}
         >
           <div className="flex items-center relative overflow-hidden flex-1 h-full">
@@ -814,10 +827,10 @@ const AppContent: React.FC = () => {
           </div>
         )}
 
-        <div className="flex-1 flex flex-col min-h-0 relative overflow-hidden z-10">
+        <div className="flex flex-col overflow-hidden" style={{ minHeight: 0, height: '100%' }}>
           {currentView === 'chat' ? (
             <>
-              <div className={`flex-1 overflow-y-auto space-y-5 custom-scrollbar transition-all flex flex-col justify-start ${embedSize === 'compact' ? 'p-3' : 'p-4 md:p-6'}`} ref={scrollRef}>
+              <div className={`flex-1 overflow-y-auto space-y-5 custom-scrollbar transition-all flex flex-col justify-end ${isEmbedded ? 'p-3 pb-2' : 'p-4 md:p-6'}`} style={{ flexGrow: 1 }} ref={scrollRef}>
                 {messages.map((msg, idx) => {
                   const isUnitMessage = msg.role === 'assistant' && !!msg.senderName && msg.senderName !== config.botName;
                   return (
@@ -866,11 +879,14 @@ const AppContent: React.FC = () => {
                     </div>
                   );
                 })}
+                {messages.length <= 1 && !isLoading && (
+                  <div className={`mt-auto pt-4 ${embedSize === 'compact' ? 'px-0' : 'px-0'}`}>
+                    <StarterPrompts prompts={config.starterPrompts} onSelect={handleSend} />
+                  </div>
+                )}
               </div>
 
-              {messages.length <= 1 && !isLoading && (<div className={`${embedSize === 'compact' ? 'px-3' : 'px-6'} pb-2`}><StarterPrompts prompts={config.starterPrompts} onSelect={handleSend} /></div>)}
-
-              <div className={`bg-white/90 backdrop-blur-xl border-t border-gray-100/50 transition-all ${embedSize === 'compact' ? 'p-3' : 'p-4 md:p-6'}`}>
+              <div className={`bg-white/90 backdrop-blur-xl border-t border-gray-100/50 transition-all shrink-0 ${isEmbedded ? 'p-3' : 'p-4 md:p-6'}`}>
 
                 {showClearChatConfirm && (
                   <div className="mb-3 animate-fade-in-up">

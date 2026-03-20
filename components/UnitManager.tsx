@@ -4,7 +4,7 @@ import { UnitService } from '../services/unitService';
 import { UnitConfig } from '../types';
 import { ICONS } from '../constants';
 
-const BASE_URL = 'https://ftu-nexus-951794180066.us-west1.run.app';
+const BASE_URL = window.location.hostname === 'localhost' ? window.location.origin : 'https://ftu-nexus-951794180066.us-west1.run.app';
 
 const UnitManager: React.FC = () => {
     const [units, setUnits] = useState<UnitConfig[]>([]);
@@ -28,6 +28,7 @@ const UnitManager: React.FC = () => {
     const [formData, setFormData] = useState<Partial<UnitConfig>>({});
     const [activeTab, setActiveTab] = useState<'basic' | 'appearance' | 'ai' | 'knowledge'>('basic');
     const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const showToast = (message: string, type: 'success' | 'error' = 'success') => {
         setToast({ message, type });
@@ -256,113 +257,46 @@ const UnitManager: React.FC = () => {
         setShowEmbedModal(true);
     };
 
+    const filteredUnits = units.filter(u => 
+        u.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        (u.keywords || []).some(k => k.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+
     if (isLoading) {
         return <div className="flex items-center justify-center h-full"><div className="animate-spin text-blue-600"><ICONS.Gear /></div></div>;
     }
 
     return (
-        <div className="flex flex-col lg:flex-row h-full gap-6 p-2 lg:p-0">
-            {/* Sidebar List - Redesigned */}
-            <div className="w-full lg:w-80 bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden shrink-0">
-                <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-                    <div>
-                        <h3 className="font-black text-gray-900 tracking-tight">Bot Vệ tinh</h3>
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Hệ thống Hub & Spoke</p>
-                    </div>
-                    <button 
-                        onClick={handleCreateNew}
-                        className="bg-[#C41E3A] text-white p-2 rounded-xl hover:bg-[#8B0000] transition-all shadow-md shadow-red-100 active:scale-90"
-                        title="Tạo mới"
-                    >
-                        <ICONS.Plus />
-                    </button>
-                </div>
-                <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50/30">
-                    {units.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-12 px-4 text-center opacity-40">
-                            <div className="w-12 h-12 mb-3"><ICONS.Brain /></div>
-                            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider leading-relaxed">Chưa có chatbot vệ tinh nào được cấu hình</p>
-                        </div>
-                    ) : (
-                        units.map(unit => (
-                            <div 
-                                key={unit.id}
-                                className={`group p-4 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden ${selectedUnit?.id === unit.id ? 'border-[#C41E3A] bg-white shadow-lg shadow-red-50' : 'border-transparent bg-white hover:border-gray-200 hover:shadow-md'}`}
-                                onClick={() => handleEdit(unit)}
-                            >
-                                {selectedUnit?.id === unit.id && <div className="absolute top-0 left-0 w-1 h-full bg-[#C41E3A]"></div>}
-                                
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-100 shadow-inner group-hover:scale-105 transition-transform">
-                                        {unit.logoUrl ? (
-                                            <img src={unit.logoUrl} alt={unit.name} className="w-full h-full object-cover" />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-300"><ICONS.Brain /></div>
-                                        )}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <h4 className="font-black text-sm text-gray-900 truncate tracking-tight">{unit.name}</h4>
-                                        <div className="flex items-center gap-2 mt-1">
-                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter bg-gray-100 px-1.5 py-0.5 rounded-md">{unit.id}</span>
-                                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">{unit.keywords.length} từ khóa</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center justify-end gap-1 mt-4 pt-3 border-t border-gray-50 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button 
-                                        onClick={(e) => { e.stopPropagation(); handlePreview(unit); }}
-                                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all active:scale-90"
-                                        title="Xem thử"
-                                    >
-                                        <ICONS.Link />
-                                    </button>
-                                    <button 
-                                        onClick={(e) => { e.stopPropagation(); handleGetEmbedCode(unit); }}
-                                        className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all active:scale-90"
-                                        title="Lấy mã nhúng"
-                                    >
-                                        <ICONS.Code />
-                                    </button>
-                                    <button 
-                                        onClick={(e) => { e.stopPropagation(); handleDelete(unit.id); }}
-                                        className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-90"
-                                        title="Xóa vệ tinh"
-                                    >
-                                        <ICONS.Trash />
-                                    </button>
-                                </div>
-                            </div>
-                        ))
-                    )}
-                </div>
-            </div>
-
-            {/* Editor - Redesigned */}
-            <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[600px]">
-                {isEditing ? (
+        <div className="h-full flex flex-col relative w-full overflow-y-auto bg-gray-50/30">
+            {isEditing ? (
+                // Editor View (Full Width)
+                <div className="flex-1 bg-white lg:rounded-3xl shadow-sm lg:border border-gray-100 overflow-hidden flex flex-col lg:min-h-[600px] lg:m-6 shrink-0 animate-in fade-in slide-in-from-right-8 duration-500 z-10 w-full relative">
                     <>
                         <div className="p-5 border-b border-gray-100 bg-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-2xl bg-[#C41E3A]/10 flex items-center justify-center text-[#C41E3A] shadow-inner">
-                                    <ICONS.Gear />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-black text-gray-900 tracking-tight">
+                                <button 
+                                    onClick={() => setIsEditing(false)}
+                                    className="w-12 h-12 flex flex-col items-center justify-center rounded-2xl bg-gray-50 text-gray-400 hover:bg-[#C41E3A]/10 hover:text-[#C41E3A] transition-all active:scale-95 border border-gray-100 shadow-sm shrink-0"
+                                    title="Quay lại danh sách"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" /></svg>
+                                    <span className="text-[8px] font-black uppercase">Trở về</span>
+                                </button>
+                                <div className="min-w-0">
+                                    <h3 className="text-xl font-black text-gray-900 tracking-tight truncate">
                                         {formData.id?.startsWith('UNIT_') ? 'Cấu hình Vệ tinh mới' : `Chỉnh sửa: ${formData.name}`}
                                     </h3>
-                                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Thiết lập tham số AI & Giao diện</p>
+                                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest truncate">Thiết lập tham số AI & Giao diện</p>
                                 </div>
                             </div>
-                            <div className="flex gap-3 w-full sm:w-auto">
+                            <div className="flex gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-2 sm:pb-0 shrink-0">
                                 <button 
                                     onClick={() => handleGetEmbedCode(formData as UnitConfig)}
-                                    className="px-6 py-2.5 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 rounded-xl hover:bg-blue-100 transition-all flex items-center gap-2 active:scale-95"
+                                    className="px-5 py-2.5 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 rounded-xl hover:bg-blue-100 transition-all flex items-center gap-2"
                                 >
-                                    <ICONS.Code /> MÃ NHÚNG
+                                    <ICONS.Code /> NHÚNG
                                 </button>
-                                <button onClick={() => setIsEditing(false)} className="flex-1 sm:flex-none px-6 py-2.5 text-xs font-bold text-gray-500 bg-gray-100 rounded-xl hover:bg-gray-200 transition-all active:scale-95">HỦY BỎ</button>
-                                <button onClick={handleSave} className="px-8 py-2.5 text-xs font-black text-white bg-[#C41E3A] rounded-xl hover:bg-[#8B0000] transition-all shadow-lg shadow-red-100 flex items-center justify-center gap-2 active:scale-95">
+                                <button onClick={handleSave} className="px-6 py-2.5 text-xs font-black text-white bg-[#C41E3A] rounded-xl hover:bg-[#8B0000] transition-all shadow-md">
                                     <ICONS.Save /> LƯU THAY ĐỔI
                                 </button>
                             </div>
@@ -738,24 +672,72 @@ const UnitManager: React.FC = () => {
                             </div>
                         </div>
                     </>
-                ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center text-gray-400 p-12 text-center bg-gray-50/30">
-                        <div className="w-32 h-32 mb-8 opacity-10 animate-pulse"><ICONS.Brain /></div>
-                        <h3 className="text-2xl font-black text-gray-900 tracking-tight mb-3">Trung tâm Điều hành Vệ tinh</h3>
-                        <p className="text-sm font-medium text-gray-500 max-w-md leading-relaxed mb-8">
-                            Hệ thống FTU NEXUS cho phép bạn mở rộng khả năng hỗ trợ bằng cách tạo ra các Bot chuyên trách cho từng đơn vị.
-                        </p>
-                        <button 
-                            onClick={handleCreateNew}
-                            className="px-10 py-4 bg-[#C41E3A] text-white rounded-2xl font-black text-sm hover:bg-[#8B0000] transition-all shadow-xl shadow-red-100 flex items-center gap-3 active:scale-95"
-                        >
-                            <ICONS.Plus /> TẠO VỆ TINH ĐẦU TIÊN
-                        </button>
+                </div>
+            ) : (
+                // Dashboard / Grid View
+                <div className="flex-1 flex flex-col p-6 max-w-7xl mx-auto w-full animate-in fade-in duration-500 z-10 relative">
+                    {/* Header & Toolbar */}
+                    <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-6 mb-8 mt-4 relative z-20">
+                        <div className="w-full md:w-auto flex items-center gap-5">
+                            <div className="w-16 h-16 rounded-[1.25rem] bg-gradient-to-br from-[#C41E3A] to-[#8B0000] text-white flex items-center justify-center shadow-lg shadow-red-900/20 shrink-0">
+                                <ICONS.Brain />
+                            </div>
+                            <div>
+                                <h2 className="text-3xl font-black text-gray-900 tracking-tight leading-none mb-1">Thiết lập Vệ tinh</h2>
+                                <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest bg-white inline-block px-2 py-0.5 rounded-md border border-gray-100 shadow-sm">Hệ thống Hub & Spoke</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <div className="relative flex-1 md:w-80 group">
+                                <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400"><div className="w-4 h-4"><ICONS.Search /></div></div>
+                                <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Tìm theo tên, từ khóa..." className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-[1rem] text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm" />
+                            </div>
+                            <button onClick={handleCreateNew} className="shrink-0 px-6 py-3 bg-[#C41E3A] text-white rounded-[1rem] font-black text-sm hover:bg-[#8B0000] transition-all shadow-md flex items-center gap-2"><ICONS.Plus /> TẠO MỚI</button>
+                        </div>
                     </div>
-                )}
-            </div>
 
-            {/* Embed Code Modal - Rendered via Portal to ensure true full-screen */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20 relative z-10">
+                        {filteredUnits.length === 0 ? (
+                            <div className="col-span-full flex flex-col items-center justify-center p-12 text-center bg-white rounded-3xl border border-dashed border-gray-200 shadow-sm min-h-[300px]">
+                                <div className="w-16 h-16 text-gray-300 mb-4 opacity-50"><ICONS.Search /></div>
+                                <h3 className="text-lg font-black text-gray-900 mb-2">Không tìm thấy Vệ tinh</h3>
+                                <p className="text-sm font-medium text-gray-500 max-w-sm">Hãy thử từ khóa khác hoặc tạo mới vệ tinh.</p>
+                            </div>
+                        ) : (
+                            filteredUnits.map((unit, index) => (
+                                <div 
+                                    key={unit.id}
+                                    style={{ animationDelay: `${Math.min(index * 50, 500)}ms` }}
+                                    className="group animate-in fade-in slide-in-from-bottom-4 duration-500 bg-white rounded-3xl border border-gray-100 p-6 flex flex-col hover:border-[#C41E3A]/50 hover:shadow-xl hover:shadow-red-900/5 transition-all cursor-pointer relative overflow-hidden"
+                                    onClick={() => handleEdit(unit)}
+                                >
+                                    <div className="flex items-start justify-between relative z-10 mb-5">
+                                        <div className="w-16 h-16 rounded-2xl bg-gray-50 shadow-inner border border-gray-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 group-hover:bg-white transition-all duration-300">
+                                            {unit.logoUrl ? <img src={unit.logoUrl} alt={unit.name} className="w-full h-full object-contain p-2" /> : <div className="text-gray-300 w-8 h-8"><ICONS.Brain /></div>}
+                                        </div>
+                                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button onClick={(e) => { e.stopPropagation(); handlePreview(unit); }} className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" title="Xem thử"><div className="w-3.5 h-3.5"><ICONS.Link /></div></button>
+                                            <button onClick={(e) => { e.stopPropagation(); handleGetEmbedCode(unit); }} className="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors" title="Mã nhúng"><div className="w-3.5 h-3.5"><ICONS.Code /></div></button>
+                                            <button onClick={(e) => { e.stopPropagation(); handleDelete(unit.id); }} className="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors" title="Xóa"><div className="w-3.5 h-3.5"><ICONS.Trash /></div></button>
+                                        </div>
+                                    </div>
+                                    <div className="relative z-10 flex-1 flex flex-col">
+                                        <h3 className="text-xl font-black text-gray-900 tracking-tight leading-snug mb-1 group-hover:text-[#C41E3A] transition-colors line-clamp-2">{unit.name}</h3>
+                                        <p className="text-[10px] font-mono font-bold text-gray-400 bg-gray-50 border border-gray-100 self-start px-2 py-0.5 rounded-lg mb-4 truncate max-w-full">{unit.id}</p>
+                                        <div className="mt-auto pt-4 border-t border-gray-50 flex flex-wrap gap-1.5">
+                                            {(unit.keywords || []).slice(0, 4).map(kw => <span key={kw} className="text-[10px] bg-white border border-gray-200 text-gray-600 px-2 py-1 rounded-md font-bold shadow-sm max-w-[100px] truncate">{kw}</span>)}
+                                            {(unit.keywords?.length || 0) > 4 && <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-1 rounded-md font-black">+{unit.keywords.length - 4}</span>}
+                                            {(!unit.keywords || unit.keywords.length === 0) && <span className="text-[10px] text-orange-500 bg-orange-50 px-2 py-1 rounded-md font-bold border border-orange-100">Chưa cấu hình từ khóa</span>}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Embed Code Modal - Rendered via Portal to ensure true full-screen */}            {/* Embed Code Modal - Rendered via Portal to ensure true full-screen */}
             {showEmbedModal && createPortal(
                 <div className="fixed inset-0 bg-white z-[999999] flex flex-col animate-in fade-in zoom-in-95 duration-300">
                     {/* Header */}

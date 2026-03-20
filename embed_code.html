@@ -1,0 +1,192 @@
+
+<!-- 
+  HƯỚNG DẪN CẬP NHẬT:
+  1. Hãy COPY toàn bộ đoạn code này.
+  2. Dán đè lên đoạn code cũ trên website của trường (thường nằm ở Footer hoặc trước thẻ </body>).
+-->
+
+<div id="ftu-chatbot-wrapper" style="position: fixed; bottom: 30px; right: 30px; z-index: 999999; font-family: 'Inter', sans-serif; display: flex; flex-direction: column; align-items: flex-end;">
+
+    <!-- Styles nội bộ -->
+    <style>
+        @keyframes ftu-spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes ftu-ripple-glow {
+            0% { box-shadow: 0 0 0 0 rgba(183, 28, 28, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(183, 28, 28, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(183, 28, 28, 0); }
+        }
+        #ftu-chatbot-toggle:hover {
+            transform: scale(1.05);
+        }
+    </style>
+
+    <!-- Bong bóng Chat (Tooltip) - MỚI -->
+    <div id="ftu-tooltip-message" style="
+        background: white;
+        color: #B71C1C;
+        padding: 10px 18px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        margin-bottom: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateY(10px) scale(0.9);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+        position: relative;
+        border: 1px solid rgba(183, 28, 28, 0.1);
+        margin-right: 5px;
+    ">
+        Hỗ trợ trực tuyến 24/7
+        <!-- Mũi tên trỏ xuống -->
+        <div style="
+            position: absolute;
+            bottom: -6px;
+            right: 28px;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-bottom: 1px solid rgba(183, 28, 28, 0.1);
+            border-right: 1px solid rgba(183, 28, 28, 0.1);
+            transform: rotate(45deg);
+        "></div>
+    </div>
+
+    <!-- Nút Chatbot (Launcher) -->
+    <button id="ftu-chatbot-toggle" style="
+        width: 70px; 
+        height: 70px; 
+        border-radius: 50%; 
+        background: #ffffff; 
+        border: 2px solid #B71C1C; 
+        cursor: pointer; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+        box-shadow: 0 8px 30px rgba(183, 28, 28, 0.25); 
+        outline: none; 
+        padding: 0; 
+        position: relative; 
+        animation: ftu-ripple-glow 2s infinite;
+    ">
+        <!-- Logo FTU -->
+        <img id="ftu-widget-logo" src="https://upload.wikimedia.org/wikipedia/vi/4/47/FTU_logo_2020.svg" alt="FTU" style="
+            width: 85%; 
+            height: 85%; 
+            object-fit: contain; 
+            position: relative; 
+            z-index: 10; 
+            animation: ftu-spin-slow 12s linear infinite; 
+        " />
+        
+        <!-- Icon Đóng -->
+         <svg id="ftu-icon-close" xmlns="http://www.w3.org/2000/svg" style="width: 32px; height: 32px; color: #B71C1C; display: none; position: relative; z-index: 11;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+
+    </button>
+
+    <!-- Container chứa Iframe -->
+    <div id="ftu-chatbot-container" style="
+        position: fixed; 
+        bottom: 110px; 
+        right: 30px; 
+        width: 850px; 
+        height: 650px; 
+        background: white; 
+        border-radius: 24px; 
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3); 
+        overflow: hidden; 
+        display: none; 
+        opacity: 0; 
+        transform: scale(0.9) translateY(20px); 
+        transform-origin: bottom right; 
+        transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+        border: 1px solid rgba(0,0,0,0.1); 
+        z-index: 1000000;
+    ">
+        <iframe src="https://ftu-ttcntt-chatbot-16-01-2026-08h00sa-323427744160.us-west1.run.app" style="width: 100%; height: 100%; border: none;" allow="microphone"></iframe>
+    </div>
+</div>
+
+<script>
+(function() {
+    const toggleBtn = document.getElementById('ftu-chatbot-toggle');
+    const container = document.getElementById('ftu-chatbot-container');
+    const logoIcon = document.getElementById('ftu-widget-logo');
+    const closeIcon = document.getElementById('ftu-icon-close');
+    const tooltip = document.getElementById('ftu-tooltip-message');
+    
+    let isOpen = false;
+    let tooltipTimeout;
+
+    // --- LOGIC HIỂN THỊ TOOLTIP ---
+    function showTooltip() {
+        if (isOpen) return; // Không hiện nếu chat đang mở
+        tooltip.style.opacity = '1';
+        tooltip.style.transform = 'translateY(0) scale(1)';
+        
+        // Tự động ẩn sau 5 giây
+        if (tooltipTimeout) clearTimeout(tooltipTimeout);
+        tooltipTimeout = setTimeout(hideTooltip, 5000);
+    }
+
+    function hideTooltip() {
+        tooltip.style.opacity = '0';
+        tooltip.style.transform = 'translateY(10px) scale(0.9)';
+    }
+
+    // 1. Hiện ngay khi tải trang (sau 1.5s)
+    setTimeout(showTooltip, 1500);
+
+    // 2. Hiện lại định kỳ mỗi 60 giây (nếu chat chưa mở)
+    setInterval(showTooltip, 60000);
+    // -----------------------------
+
+    function updateLayout() {
+        if (window.innerWidth < 1024) {
+            container.style.width = 'calc(100vw - 40px)';
+            container.style.height = '70vh'; 
+            container.style.bottom = '110px';
+            container.style.right = '20px';
+        } else {
+            container.style.width = '850px'; 
+            container.style.height = '650px';
+            container.style.bottom = '110px';
+            container.style.right = '30px';
+        }
+    }
+
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+
+    toggleBtn.addEventListener('click', () => {
+        isOpen = !isOpen;
+        if (isOpen) {
+            hideTooltip(); // Ẩn tooltip ngay khi mở chat
+            container.style.display = 'block';
+            void container.offsetWidth;
+            container.style.opacity = '1'; 
+            container.style.transform = 'scale(1) translateY(0)'; 
+            
+            logoIcon.style.display = 'none'; 
+            closeIcon.style.display = 'block';
+            toggleBtn.style.animation = 'none';
+        } else {
+            container.style.opacity = '0'; 
+            container.style.transform = 'scale(0.9) translateY(20px)';
+            setTimeout(() => { container.style.display = 'none'; }, 300);
+            
+            logoIcon.style.display = 'block'; 
+            closeIcon.style.display = 'none';
+            toggleBtn.style.animation = 'ftu-ripple-glow 2s infinite';
+        }
+    });
+})();
+</script>

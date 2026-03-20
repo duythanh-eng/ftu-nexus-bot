@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "BotConfig": {
+      "title": "Bot Configuration",
+      "description": "System instructions and model settings for the bot",
+      "type": "object",
+      "properties": {
+        "systemInstruction": {
+          "type": "string",
+          "description": "The system prompt for the AI"
+        },
+        "modelPrimary": {
+          "type": "string"
+        },
+        "modelFast": {
+          "type": "string"
+        },
+        "modelFallback": {
+          "type": "string"
+        },
+        "welcomeGreeting": {
+          "type": "string",
+          "description": "Custom welcome message for the portal"
+        }
+      }
+    },
+    "Unit": {
+      "title": "Satellite Unit",
+      "description": "Configuration for a satellite chatbot unit",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "unitFocus": { "type": "string" },
+        "customGreeting": { "type": "string" },
+        "welcomeMessage": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/ftu_chatbot_data/units/{unitId}": {
+      "schema": "Unit",
+      "description": "Satellite units collection"
+    },
+    "/ftu_chatbot_data/bot_config": {
+      "schema": "BotConfig",
+      "description": "Main bot configuration"
+    },
+    "/ftu_chatbot_data/config": {
+      "schema": "BotConfig",
+      "description": "General portal configuration"
+    }
+  }
+}

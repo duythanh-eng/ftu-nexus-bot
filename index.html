@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>FTU NEXUS - Cổng thông tin & Hỗ trợ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --font-main: 'Inter', sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html, body, #root {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        position: fixed;
+      }
+      body {
+        font-family: var(--font-main);
+        background-color: transparent;
+        line-height: 1.6;
+      }
+
+      /* --- ADVANCED ANIMATIONS --- */
+
+      /* 1. Staggered Slide In (Cho Menu Items) */
+      @keyframes slide-in-left-fade {
+        0% { opacity: 0; transform: translateX(-20px); }
+        100% { opacity: 1; transform: translateX(0); }
+      }
+      
+      .animate-slide-in-item {
+        opacity: 0; /* Ẩn mặc định, animation sẽ fill mode forwards */
+        animation: slide-in-left-fade 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+
+      /* 2. Shine Effect (Hiệu ứng lướt sáng) */
+      @keyframes shine-flow {
+        to { background-position: 200% center; }
+      }
+      
+      .gemini-gradient-text {
+        background: linear-gradient(to right, #C41E3A 0%, #D32F2F 25%, #B71C1C 50%, #D32F2F 75%, #C41E3A 100%);
+        background-size: 200% auto;
+        color: #000;
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shine-flow 4s linear infinite;
+      }
+
+      /* 3. Reveal Text */
+      @keyframes expand-width-reveal {
+        0% { max-width: 0; opacity: 0; }
+        100% { max-width: 300px; opacity: 1; }
+      }
+      .animate-reveal-text {
+        overflow: hidden;
+        white-space: nowrap;
+        animation: expand-width-reveal 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+      }
+
+      /* 4. Fade In Up */
+      @keyframes fade-in-up {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-up {
+        animation: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      
+      /* 5. Fade In Simple */
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .animate-fade-in {
+        animation: fade-in 0.4s ease-out forwards;
+      }
+
+      /* 6. Bell Shake */
+      @keyframes bell-shake {
+        0%, 100% { transform: rotate(0deg); }
+        15% { transform: rotate(10deg); }
+        30% { transform: rotate(-8deg); }
+        45% { transform: rotate(6deg); }
+        60% { transform: rotate(-4deg); }
+        75% { transform: rotate(2deg); }
+        85% { transform: rotate(-1deg); }
+      }
+      .animate-bell-shake {
+        animation: bell-shake 3s ease-in-out infinite;
+        transform-origin: top center;
+      }
+
+      /* 7. Marquee */
+      @keyframes marquee-infinite {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .animate-marquee-infinite {
+        display: flex;
+        width: max-content; 
+        animation: marquee-infinite 40s linear infinite; 
+      }
+      .animate-marquee-infinite:hover {
+        animation-play-state: paused;
+        cursor: default;
+      }
+
+      /* 8. Float Pulse for Logo */
+      @keyframes float-pulse {
+        0% { transform: translateY(0px) scale(1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3); }
+        50% { transform: translateY(-6px) scale(1.03); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.4); }
+        100% { transform: translateY(0px) scale(1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3); }
+      }
+      .animate-float-pulse {
+        animation: float-pulse 5s ease-in-out infinite;
+      }
+
+      /* 9. Slow Spin for decorative ring */
+      @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .animate-spin-slow {
+        animation: spin-slow 12s linear infinite;
+      }
+      
+      /* 10. Reverse Slow Spin */
+      @keyframes spin-slow-reverse {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+      .animate-spin-slow-reverse {
+        animation: spin-slow-reverse 15s linear infinite;
+      }
+
+      /* --- TET HOLIDAY EFFECT: SAKURA (HOA ĐÀO) --- */
+      @keyframes fall {
+        0% { opacity: 0; transform: translateY(-10vh) translateX(0) rotate(0deg); }
+        10% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(100vh) translateX(20px) rotate(360deg); }
+      }
+      
+      @keyframes sway {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(25px); }
+      }
+
+      .tet-petal {
+        position: absolute;
+        top: -10%;
+        background-color: #ffb7b2; /* Màu hồng phấn */
+        border-radius: 100% 0 100% 0; /* Hình cánh hoa */
+        opacity: 0.8;
+        pointer-events: none;
+        z-index: 9999;
+        animation: fall linear infinite;
+        box-shadow: 0 0 5px rgba(255, 183, 178, 0.5);
+      }
+      
+      .tet-petal:nth-child(2n) { background-color: #ffdac1; /* Màu đào phai */ }
+      .tet-petal:nth-child(3n) { background-color: #ff9aa2; /* Màu đào thắm */ }
+
+      /* --- SCROLLBAR REFINEMENT --- */
+      .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.3); }
+      
+      /* Dark mode scrollbar support if needed */
+      .custom-scrollbar-dark::-webkit-scrollbar { width: 5px; }
+      .custom-scrollbar-dark::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+      .custom-scrollbar-dark::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+      .custom-scrollbar-dark::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+      /* Mask for fading text overflow */
+      .mask-linear-fade {
+        mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+      }
+
+      /* --- EMBED SIZE RESPONSIVE --- */
+      [data-embed-size="compact"] {
+        font-size: 13px;
+      }
+      [data-embed-size="compact"] .text-base { font-size: 14px; }
+      [data-embed-size="compact"] .text-lg { font-size: 15px; }
+      [data-embed-size="compact"] .text-xl { font-size: 16px; }
+      
+      /* Scale down avatars in compact mode */
+      [data-embed-size="compact"] .w-9.h-9 { width: 32px; height: 32px; }
+      [data-embed-size="compact"] .w-8.h-8 { width: 28px; height: 28px; }
+
+    </style>
+    <link rel="stylesheet" href="/index.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
